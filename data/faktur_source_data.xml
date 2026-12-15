@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="source_walls" model="faktur.source">
+        <field name="name">Walls</field>
+        <field name="parser">walls_dms</field>
+        <field name="document_type">invoice</field>
+    </record>
+</odoo>

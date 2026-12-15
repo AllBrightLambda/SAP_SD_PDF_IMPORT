@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_faktur_source_user,faktur.source user,faktur.source,account.group_account_invoice,r,
+access_faktur_source_manager,faktur.source manager,faktur.source,account.group_account_manager,crud,
+faktur_source_comp_rule,Faktur source multi-company,faktur.source,,crud,"[('company_id', 'in', company_ids)]"
+access_faktur_import_user,faktur.import user,faktur.import,account.group_account_invoice,cru,
+access_faktur_import_manager,faktur.import manager,faktur.import,account.group_account_manager,crud,
+faktur_import_comp_rule,Faktur import multi-company,faktur.import,,crud,"[('company_id', 'in', company_ids)]"
+access_faktur_import_line_user,faktur.import.line user,faktur.import.line,account.group_account_invoice,cru,
+access_faktur_import_line_manager,faktur.import.line manager,faktur.import.line,account.group_account_manager,crud,
+access_faktur_upload_wizard,faktur.upload.wizard,faktur.upload.wizard,account.group_account_invoice,crud,
+access_faktur_product_master_wizard,faktur.product.master.wizard,faktur.product.master.wizard,account.group_account_manager,crud,

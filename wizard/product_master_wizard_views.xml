@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_faktur_product_master_wizard_form" model="ir.ui.view">
+        <field name="name">faktur.product.master.wizard.form</field>
+        <field name="model">faktur.product.master.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Product Master">
+                <p class="text-muted">
+                    Excel export of the principal's product master (columns SKU, Description,
+                    PC/CS, EAN / BARCODE, Large). Products are matched on Internal Reference = SKU.
+                </p>
+                <group invisible="result">
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="create_missing"/>
+                    <field name="categ_id" invisible="not create_missing"/>
+                    <field name="update_prices"/>
+                    <field name="update_names"/>
+                    <field name="set_barcode"/>
+                    <field name="active_only"/>
+                </group>
+                <group invisible="not result">
+                    <field name="result" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import"
+                            class="btn-primary" invisible="result"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_faktur_product_master_wizard" model="ir.actions.act_window">
+        <field name="name">Import Product Master</field>
+        <field name="res_model">faktur.product.master.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

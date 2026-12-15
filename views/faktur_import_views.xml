@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_faktur_import_list" model="ir.ui.view">
+        <field name="name">faktur.import.list</field>
+        <field name="model">faktur.import</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'draft'" decoration-warning="state == 'review'"
+                  decoration-success="state == 'ready'" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="invoice_date"/>
+                <field name="customer_code" optional="show"/>
+                <field name="partner_id"/>
+                <field name="salesman" optional="hide"/>
+                <field name="source_id" optional="hide"/>
+                <field name="pdf_total" sum="Total"/>
+                <field name="calc_total" sum="Total" optional="show"/>
+                <field name="diff_total" optional="show"
+                       decoration-danger="diff_total != 0"/>
+                <field name="move_id" optional="show"/>
+                <field name="sale_order_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'draft'" decoration-warning="state == 'review'"
+                       decoration-success="state in ('ready', 'done')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_faktur_import_form" model="ir.ui.view">
+        <field name="name">faktur.import.form</field>
+        <field name="model">faktur.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_document" type="object" class="btn-primary"
+                            string="Create Document" invisible="state not in ('ready', 'review')"/>
+                    <button name="action_check" type="object" string="Re-check"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_reset" type="object" string="Reset"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,ready,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_document" type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o" invisible="not move_id and not sale_order_id"
+                                string="Document"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not issues">
+                        <field name="issues" class="mb-0"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer">
+                            <field name="customer_code"/>
+                            <field name="customer_name"/>
+                            <field name="customer_address"/>
+                            <field name="partner_id" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group string="Faktur">
+                            <field name="source_id"/>
+                            <field name="invoice_date" readonly="state in ('done', 'cancel')"/>
+                            <field name="due_date" readonly="state in ('done', 'cancel')"/>
+                            <field name="payment_method"/>
+                            <field name="salesman"/>
+                            <field name="vehicle"/>
+                            <field name="driver"/>
+                            <field name="move_id" invisible="not move_id"/>
+                            <field name="sale_order_id" invisible="not sale_order_id"/>
+                            <field name="attachment_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-danger="not product_id" decoration-warning="price_warning">
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="product_code"/>
+                                    <field name="product_name"/>
+                                    <field name="product_id"/>
+                                    <field name="qty_case"/>
+                                    <field name="qty_dozen"/>
+                                    <field name="qty_unit"/>
+                                    <field name="pcs_per_case"/>
+                                    <field name="quantity"/>
+                                    <field name="pdf_case_price" optional="show"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="DPP"/>
+                                    <field name="pdf_amount" optional="hide" sum="PDF"/>
+                                    <field name="price_warning" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group>
+                        <group string="Printed on PDF">
+                            <field name="pdf_untaxed"/>
+                            <field name="pdf_tax"/>
+                            <field name="pdf_total"/>
+                            <field name="pdf_discount" invisible="not pdf_discount"/>
+                            <field name="pdf_bonus" invisible="not pdf_bonus"/>
+                        </group>
+                        <group string="Computed by Odoo">
+                            <field name="calc_untaxed"/>
+                            <field name="calc_tax"/>
+                            <field name="calc_total"/>
+                            <field name="diff_total"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_faktur_import_search" model="ir.ui.view">
+        <field name="name">faktur.import.search</field>
+        <field name="model">faktur.import</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="customer_code"/>
+                <field name="salesman"/>
+                <field name="line_ids" string="Product Code" filter_domain="[('line_ids.product_code', 'ilike', self)]"/>
+                <filter name="todo" string="To Do" domain="[('state', 'in', ('draft', 'review', 'ready'))]"/>
+                <filter name="draft" string="Needs Fixing" domain="[('state', '=', 'draft')]"/>
+                <filter name="review" string="To Review" domain="[('state', '=', 'review')]"/>
+                <filter name="done" string="Imported" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="invoice_date" string="Faktur Date" date="invoice_date"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Faktur Date" context="{'group_by': 'invoice_date'}"/>
+                    <filter name="group_salesman" string="Salesman" context="{'group_by': 'salesman'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by': 'source_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_faktur_import" model="ir.actions.act_window">
+        <field name="name">Imported Fakturs</field>
+        <field name="res_model">faktur.import</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_faktur_import_search"/>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload distributor faktur PDFs</p>
+            <p>Use <b>Upload Faktur PDF</b> to read fakturs and turn them into invoices.</p>
+        </field>
+    </record>
+
+    <record id="action_faktur_create_document_server" model="ir.actions.server">
+        <field name="name">Create Documents</field>
+        <field name="model_id" ref="model_faktur_import"/>
+        <field name="binding_model_id" ref="model_faktur_import"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_document()</field>
+    </record>
+    <record id="action_faktur_check_server" model="ir.actions.server">
+        <field name="name">Re-check</field>
+        <field name="model_id" ref="model_faktur_import"/>
+        <field name="binding_model_id" ref="model_faktur_import"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_check()</field>
+    </record>
+</odoo>

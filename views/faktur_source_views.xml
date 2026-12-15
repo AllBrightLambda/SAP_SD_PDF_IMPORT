@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_faktur_source_list" model="ir.ui.view">
+        <field name="name">faktur.source.list</field>
+        <field name="model">faktur.source</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="parser"/>
+                <field name="document_type"/>
+                <field name="tax_id"/>
+                <field name="auto_create"/>
+                <field name="auto_post"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_faktur_source_form" model="ir.ui.view">
+        <field name="name">faktur.source.form</field>
+        <field name="model">faktur.source</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_fakturs" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="faktur_count" widget="statinfo" string="Fakturs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Walls"/></h1>
+                    </div>
+                    <group>
+                        <group string="Document">
+                            <field name="parser"/>
+                            <field name="document_type" widget="radio"/>
+                            <field name="journal_id" invisible="document_type != 'invoice'"/>
+                            <field name="tax_id"/>
+                            <field name="sales_team_id"/>
+                            <field name="analytic_distribution" widget="analytic_distribution"
+                                   groups="analytic.group_analytic_accounting"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Automation">
+                            <field name="auto_create"/>
+                            <field name="auto_post"/>
+                            <field name="create_missing_partner"/>
+                        </group>
+                        <group string="Parsing &amp; Checks">
+                            <field name="price_source" widget="radio"/>
+                            <field name="date_format"/>
+                            <field name="tolerance"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_faktur_source" model="ir.actions.act_window">
+        <field name="name">Faktur Sources</field>
+        <field name="res_model">faktur.source</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
